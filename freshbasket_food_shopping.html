@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshBasket | Online Food Shopping</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f8f2;color:#243126}
+header{background:#173d2a;color:white;padding:18px 6%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:800;letter-spacing:1px}.logo span{color:#b8e986}
+nav a{color:white;text-decoration:none;margin:0 10px;font-size:14px}
+.cart-top{background:#b8e986;color:#173d2a;padding:10px 15px;border-radius:20px;font-weight:bold}
+main{max-width:1150px;margin:auto;padding:25px 5%}
+.hero{background:linear-gradient(110deg,#214d34,#477c45);color:white;padding:35px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.hero h1{font-size:34px;margin:0 0 10px}.hero p{line-height:1.6;max-width:520px}
+.hero .tag{background:#d5f4b6;color:#173d2a;padding:9px 14px;border-radius:20px;font-weight:bold;display:inline-block}
+.controls{display:flex;gap:10px;margin:24px 0 15px;flex-wrap:wrap}
+input,select{padding:12px;border:1px solid #d5dfd2;border-radius:10px;font-size:15px;background:white}
+input{flex:1;min-width:200px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+button{border:0;border-radius:9px;padding:10px 14px;background:#214d34;color:white;font-weight:bold;cursor:pointer}
+button:hover{opacity:.88}.categories button{background:#e5eddf;color:#25452e}
+.categories button.active{background:#214d34;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:17px}
+.card{background:white;border:1px solid #e5eadd;border-radius:15px;overflow:hidden;box-shadow:0 4px 14px #173d2a0c}
+.card img{width:100%;height:155px;object-fit:cover;background:#edf1e8}
+.info{padding:14px}.info h3{margin:0 0 6px}.muted{color:#718071;font-size:13px}
+.price{font-size:20px;font-weight:bold;color:#285b35;margin:12px 0}
+.info button{width:100%}
+.cart{margin-top:28px;background:white;border:1px solid #e1e9dc;border-radius:16px;padding:20px}
+.cart h2{margin-top:0}.cart-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #edf0e9}
+.qty button{padding:5px 9px;margin-left:4px}.total{font-size:22px;font-weight:bold;color:#285b35;margin:18px 0}
+.empty{color:#718071}
+footer{text-align:center;padding:25px;color:#718071;font-size:13px}
+@media(max-width:600px){.hero h1{font-size:27px}nav{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🌿 Fresh<span>Basket</span></div>
+  <nav><a href="#home">Home</a><a href="#shop">Shop</a><a href="#cart">My Cart</a></nav>
+  <div class="cart-top">🛒 Cart: <span id="topCount">0</span></div>
+</header>
+<main id="home">
+  <section class="hero">
+    <div>
+      <span class="tag">FRESH • TASTY • AFFORDABLE</span>
+      <h1>Good food, delivered to your basket!</h1>
+      <p>Shop your everyday favourites in one place. Explore fresh fruits, vegetables, dairy products, bakery items and snacks.</p>
+    </div>
+    <div style="font-size:76px" aria-hidden="true">🥑🍎🥕</div>
+  </section>
+
+  <section id="shop">
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search fruits, milk, bread..." oninput="renderProducts()">
+      <select id="sort" onchange="renderProducts()">
+        <option value="">Sort products</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+    <div class="categories" id="categories"></div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <section class="cart" id="cart">
+    <h2>🛒 Your Shopping Cart</h2>
+    <div id="cartItems" class="empty">Your cart is empty. Add some products!</div>
+    <div class="total" id="total">Total: ₹0</div>
+    <button onclick="clearCart()" style="background:#e8eee4;color:#28452e">Clear Cart</button>
+    <button onclick="placeOrder()">Place Demo Order</button>
+    <p class="muted">This is a student project demonstration. It does not accept real payments or place real orders.</p>
+  </section>
+</main>
+<footer>© 2026 FreshBasket | Online Food Shopping Website – Student Project</footer>
+
+<script>
+const products=[
+ {name:"Fresh Apples",category:"Fruits",price:120,unit:"1 kg",image:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=700"},
+ {name:"Bananas",category:"Fruits",price:50,unit:"1 dozen",image:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=700"},
+ {name:"Fresh Carrots",category:"Vegetables",price:45,unit:"1 kg",image:"https://images.unsplash.com/photo-1445282768818-728615cc910a?w=700"},
+ {name:"Tomatoes",category:"Vegetables",price:35,unit:"1 kg",image:"https://images.unsplash.com/photo-1546094096-0df4bcaaa337?w=700"},
+ {name:"Milk",category:"Dairy",price:32,unit:"500 ml",image:"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=700"},
+ {name:"Cheese",category:"Dairy",price:95,unit:"200 g",image:"https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=700"},
+ {name:"Brown Bread",category:"Bakery",price:45,unit:"1 packet",image:"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700"},
+ {name:"Chocolate Muffin",category:"Bakery",price:40,unit:"1 piece",image:"https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=700"},
+ {name:"Potato Chips",category:"Snacks",price:20,unit:"1 packet",image:"https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=700"},
+ {name:"Mixed Nuts",category:"Snacks",price:150,unit:"250 g",image:"https://images.unsplash.com/photo-1508061253366-f7da158b6d46?w=700"}
+];
+const categoryList=["All","Fruits","Vegetables","Dairy","Bakery","Snacks"];
+let selectedCategory="All";
+let cart={};
+
+document.getElementById("categories").innerHTML=categoryList.map(c=>
+ `<button class="${c==="All"?"active":""}" onclick="chooseCategory('${c}',this)">${c}</button>`
+).join("");
+
+function chooseCategory(category,button){
+ selectedCategory=category;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderProducts();
+}
+function renderProducts(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const sort=document.getElementById("sort").value;
+ let list=products.map((p,i)=>({...p,index:i})).filter(p=>
+  (selectedCategory==="All"||p.category===selectedCategory)&&p.name.toLowerCase().includes(query)
+ );
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);
+ if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ document.getElementById("products").innerHTML=list.map(p=>`
+  <article class="card">
+   <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x400/eaf0e5/294d32?text=Fresh+Product'">
+   <div class="info"><h3>${p.name}</h3><div class="muted">${p.category} · ${p.unit}</div>
+   <div class="price">₹${p.price}</div><button onclick="addToCart(${p.index})">+ Add to Cart</button></div>
+  </article>`).join("")||"<p>No products found. Try another search.</p>";
+}
+function addToCart(index){cart[index]=(cart[index]||0)+1;updateCart()}
+function changeQty(index,amount){
+ cart[index]=(cart[index]||0)+amount;
+ if(cart[index]<=0)delete cart[index];
+ updateCart();
+}
+function clearCart(){cart={};updateCart()}
+function updateCart(){
+ const keys=Object.keys(cart);
+ const count=keys.reduce((sum,k)=>sum+cart[k],0);
+ const total=keys.reduce((sum,k)=>sum+cart[k]*products[k].price,0);
+ document.getElementById("topCount").textContent=count;
+ document.getElementById("total").textContent="Total: ₹"+total;
+ document.getElementById("cartItems").innerHTML=keys.length?keys.map(k=>`
+  <div class="cart-line"><span>${products[k].name} × ${cart[k]}</span>
+  <span>₹${products[k].price*cart[k]} <span class="qty">
+  <button onclick="changeQty(${k},-1)">−</button><button onclick="changeQty(${k},1)">+</button>
+  </span></span></div>`).join(""):"Your cart is empty. Add some products!";
+}
+function placeOrder(){
+ if(Object.keys(cart).length===0){alert("Your cart is empty. Please add a product first.");return;}
+ alert("Thank you! This is a demo website, so no real order has been placed.");
+}
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
